@@ -49,8 +49,8 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.158" />
-<PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1917" ExcludeAssets="contentFiles" />
-<PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.170" />
+<PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1919" ExcludeAssets="contentFiles" />
+<PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.171" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Soenneker.Blazor.Extensions.IJSObjectReferences" Version="11.0.15" />
