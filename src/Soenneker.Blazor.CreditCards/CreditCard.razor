@@ -141,7 +141,6 @@
         return _detectedCard;
     }
 
-    private string DisplayCardNumber => MaskSensitiveData && !_last4Only ? MaskCardNumber(_cardNumber) : _cardNumber;
     private string DisplayCvc => MaskSensitiveData || _cvc.IsNullOrWhiteSpace() ? "•••" : _cvc;
 
     private string CardClass
@@ -322,7 +321,9 @@
         _formattedType = _cardType;
         _formattedMasked = MaskSensitiveData;
         _formattedLast4 = _last4Only;
-        return _numberBlocks = FormatCardNumber(DisplayCardNumber, _cardType);
+        return _numberBlocks = MaskSensitiveData && !_last4Only
+            ? FormatMaskedCardNumber(_cardNumber, _cardType)
+            : FormatCardNumber(_cardNumber, _cardType);
     }
 
     private static string[] FormatCardNumber(string number, string type)
@@ -353,32 +354,35 @@
         }
     }
 
-    private static string MaskCardNumber(string number)
+    private static string[] FormatMaskedCardNumber(string number, string type)
     {
         ArgumentNullException.ThrowIfNull(number, "source");
-        var digitCount = 0;
+        Span<char> padded = stackalloc char[16];
+        padded.Fill('\u2022');
 
-        foreach (char character in number)
+        int digits = 0;
+        foreach (char ch in number)
         {
-            if (char.IsDigit(character))
-                digitCount++;
+            // With 20 or more digits the last four fall outside the displayed blocks.
+            if (char.IsDigit(ch) && ++digits == 20)
+                break;
         }
 
-        if (digitCount <= 4)
-            return new string('•', digitCount);
-
-        return string.Create(digitCount, number, static (destination, source) =>
+        if (digits is > 4 and < 20)
         {
-            destination[..^4].Fill('•');
-            int writeIndex = destination.Length - 1;
-
-            for (int readIndex = source.Length - 1; writeIndex >= destination.Length - 4; readIndex--)
+            int index = digits;
+            for (int i = number.Length - 1; index > digits - 4; i--)
             {
-                char character = source[readIndex];
-                if (char.IsDigit(character))
-                    destination[writeIndex--] = character;
+                char ch = number[i];
+                if (char.IsDigit(ch) && --index < padded.Length)
+                    padded[index] = ch;
             }
-        });
+        }
+
+        if (string.Equals(type, "amex", StringComparison.OrdinalIgnoreCase))
+            return [new string(padded[..4]), new string(padded[4..10]), new string(padded[10..15])];
+
+        return [new string(padded[..4]), new string(padded[4..8]), new string(padded[8..12]), new string(padded[12..])];
     }
 
     public async ValueTask SetLast4(string last4, string type = "unknown", string issuer = "standard", string program = "standard", CancellationToken cancellationToken = default)
