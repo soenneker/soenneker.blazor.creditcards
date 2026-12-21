@@ -17,6 +17,17 @@ public class CreditCardsInteropTests : HostedUnitTest
     }
 
     [Test]
+    public void Network_detection_preserves_precedence_and_digit_rules()
+    {
+        _displayService.DetectCardType("4011 7800 0000 0000").Type.Should().Be("visa");
+        _displayService.DetectCardType("401178").Type.Should().Be("elo");
+        _displayService.DetectCardType("6011000000000000").Type.Should().Be("discover");
+        _displayService.DetectCardType("2720000000000000").Type.Should().Be("mastercard");
+        _displayService.DetectCardType("35" + new string('٢', 14)).Type.Should().Be("jcb");
+        _displayService.DetectCardType("4" + new string('٢', 15)).Type.Should().Be("unknown");
+    }
+
+    [Test]
     public void Card_styles_are_independent()
     {
         var first = _displayService.GetCardStyle("visa", "visa", "standard");
