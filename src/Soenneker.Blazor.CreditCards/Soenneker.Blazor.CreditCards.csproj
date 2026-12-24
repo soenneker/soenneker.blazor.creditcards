@@ -50,7 +50,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.166" />
-<PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.2002" ExcludeAssets="contentFiles" />
+<PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.2003" ExcludeAssets="contentFiles" />
 <PackageReference Include="Soenneker.Lepton.Suite" Version="11.0.199" />
     </ItemGroup>
     <ItemGroup>
